@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 (2026-12-06)
+
+- Rebuilds the Docker image on the current Node.js 26 base image, with its latest security patches
+- Updates cosign, which signs release images, to 4.1.4
+
 ## 1.7.1 (2026-12-06)
 
 - Adds the Node.js security release of 11 November (22.23.5, 24.22.3 and 26.13.1)
