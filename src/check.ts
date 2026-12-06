@@ -7,7 +7,9 @@ import { dependabotConfig, type DependabotReport } from "./dependabot.ts";
 import { checkContainers, loadSystemAdvisories } from "./docker.ts";
 import { allIncidents, forPlatforms, INCIDENTS, isRecent, loadIncidents, type PlatformReport } from "./platforms.ts";
 import { buildReport, NO_LOCKFILE, type Report } from "./report.ts";
+import { compareVersions } from "./osv.ts";
 import {
+  type RuntimeFinding,
   checkRuntimes,
   loadRuntimeAdvisories,
   parseDeclared,
@@ -146,13 +148,21 @@ export async function checkRuntime(runtime: string, version: string, { hosted = 
 
 export function summarize(r: Report): string {
   const packages = summarizePackages(r);
-  const runtimes = (r.runtimes?.findings ?? [])
-    .filter((f) => f.status === "affected" && /^[\d.]+$/.test(f.declared))
-    .map((f) => {
-      const fix = f.fixed_in ? `Upgrade to ${f.fixed_in} or later.` : "That release line has no official release with the fix.";
-      const known = f.exploited ? " It's being exploited." : "";
-      return `keep-me-secure: ${runtimeName(f.runtime)} ${f.declared} has a ${f.severity} security flaw.${known} ${fix}`;
-    });
+  // Several advisories for one version are one message: the newest fix covers them all.
+  const byVersion = new Map<string, RuntimeFinding[]>();
+  for (const f of r.runtimes?.findings ?? [])
+    if (f.status === "affected" && /^[\d.]+$/.test(f.declared))
+      byVersion.set(`${f.runtime} ${f.declared}`, [...(byVersion.get(`${f.runtime} ${f.declared}`) ?? []), f]);
+  const runtimes = [...byVersion.values()].map((list) => {
+    const f = list[0]!;
+    const fixes = list.map((x) => x.fixed_in);
+    const newest = fixes.includes(null) ? null : fixes.sort((a, b) => compareVersions(b!, a!))[0];
+    const severity = list.some((x) => x.severity === "CRITICAL") ? "CRITICAL" : "HIGH";
+    const fix = newest ? `Upgrade to ${newest} or later.` : "That release line has no official release with the fix.";
+    const known = list.some((x) => x.exploited) ? " It's being exploited." : "";
+    const what = list.length > 1 ? `${list.length} ${severity} security advisories` : `a ${severity} security flaw`;
+    return `keep-me-secure: ${runtimeName(f.runtime)} ${f.declared} has ${what}.${known} ${fix}`;
+  });
   const noFix = new Set(
     (r.runtimes?.findings ?? []).filter((f) => f.status === "affected" && !f.fixed_in).map((f) => f.declared),
   );

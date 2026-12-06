@@ -30,21 +30,24 @@ const statuses = async (runtime: string, version: string) =>
   (await checkRuntime(runtime, version)).findings.map((f) => [f.status, f.fixed_in]);
 
 test("an exact version below the fix is affected", async () => {
-  assert.deepEqual(await statuses("php", "8.4.26"), [["affected", "8.4.27"]]);
-  assert.deepEqual(await statuses("node", "24.22.0"), [["affected", "24.22.1"]]);
-  assert.deepEqual(await statuses("nodejs", "v22.1.0"), [["affected", "22.23.4"]]);
+  assert.deepEqual(await statuses("php", "8.4.26"), [["affected", "8.4.28"], ["affected", "8.4.27"]]);
+  assert.deepEqual(await statuses("php", "8.4.27"), [["affected", "8.4.28"]]);
+  assert.deepEqual(await statuses("node", "24.22.0"), [["affected", "24.22.3"], ["affected", "24.22.1"]]);
+  assert.deepEqual(await statuses("nodejs", "v22.1.0"), [["affected", "22.23.5"], ["affected", "22.23.4"]]);
 });
 
 test("the fixed version and newer are clean", async () => {
-  assert.deepEqual(await statuses("php", "8.4.27"), []);
+  assert.deepEqual(await statuses("php", "8.4.28"), []);
+  assert.deepEqual(await statuses("node", "24.22.3"), []);
   assert.deepEqual(await statuses("php", "8.4.100"), []);
-  assert.deepEqual(await statuses("node", "26.13.0"), []);
+  assert.deepEqual(await statuses("node", "26.13.0"), [["affected", "26.13.1"]]);
+  assert.deepEqual(await statuses("node", "26.13.1"), []);
 });
 
 test("a line with no fix says so", async () => {
-  assert.deepEqual(await statuses("php", "8.1.34"), [["affected", null]]);
-  assert.deepEqual(await statuses("node", "20.20.2"), [["affected", null]]);
-  assert.deepEqual(await statuses("node", "25.9.0"), [["affected", null]]);
+  assert.deepEqual(await statuses("php", "8.1.34"), [["affected", null], ["affected", null]]);
+  assert.deepEqual(await statuses("node", "20.20.2"), [["affected", null], ["affected", null]]);
+  assert.deepEqual(await statuses("node", "25.9.0"), [["affected", null], ["affected", null]]);
   assert.match((await checkRuntime("php", "7.4.33")).findings[0]!.advice, /no official release with this fix/);
 });
 
@@ -54,13 +57,13 @@ test("a newer line than the advisory knows about is clean", async () => {
 });
 
 test("a floating version can't be confirmed either way", async () => {
-  assert.deepEqual(await statuses("node", "24"), [["unverified", "24.22.1"]]);
-  assert.deepEqual(await statuses("php", "8.4"), [["unverified", "8.4.27"]]);
+  assert.deepEqual(await statuses("node", "24"), [["unverified", "24.22.3"], ["unverified", "24.22.1"]]);
+  assert.deepEqual(await statuses("php", "8.4"), [["unverified", "8.4.28"], ["unverified", "8.4.27"]]);
 });
 
 test("a floating version on an unsupported line is still affected", async () => {
-  assert.deepEqual(await statuses("node", "20"), [["affected", null]]);
-  assert.deepEqual(await statuses("php", "8.1"), [["affected", null]]);
+  assert.deepEqual(await statuses("node", "20"), [["affected", null], ["affected", null]]);
+  assert.deepEqual(await statuses("php", "8.1"), [["affected", null], ["affected", null]]);
 });
 
 test("ranges are unverified, never clean", () => {
@@ -72,8 +75,9 @@ test("ranges are unverified, never clean", () => {
 });
 
 test("exploited comes from the live CISA list, and a failed lookup isn't false", async () => {
-  assert.equal((await checkRuntime("php", "8.4.26")).findings[0]!.exploited, true);
-  assert.equal((await checkRuntime("node", "24.22.0")).findings[0]!.exploited, false);
+  const october = (r: any) => r.findings.find((f: any) => f.cves.includes("CVE-2026-109618") || f.cves.includes("CVE-2026-111497"));
+  assert.equal(october(await checkRuntime("php", "8.4.26")).exploited, true);
+  assert.equal(october(await checkRuntime("node", "24.22.0")).exploited, false);
   mock.restoreAll();
   process.env.KMS_CACHE_DIR = dir();
   mock.method(globalThis, "fetch", async () => new Response("", { status: 500 }));
@@ -116,7 +120,7 @@ test("a vulnerable runtime reaches the hook, and doesn't change the package verd
   const report = await checkProject();
   process.chdir(start);
   assert.equal(report.verdict, "no");
-  assert.match(summarize(report), /PHP 8\.4\.26 has a CRITICAL security flaw\. It's being exploited\. Upgrade to 8\.4\.27/);
+  assert.match(summarize(report), /PHP 8\.4\.26 has 2 CRITICAL security advisories\. It's being exploited\. Upgrade to 8\.4\.28 or later\./);
 });
 
 test("an unverified runtime stays out of the hook", async () => {
@@ -197,8 +201,8 @@ test("a tampered runtime feed can't add unsafe data or remove advisories", async
   ])
     assert.equal(isRuntimeAdvisory(bad), false);
   mock.restoreAll();
-  mock.method(globalThis, "fetch", async () => json([{ ...good, fixed: { "24": "1.0.0" } }, { ...good, id: "node-2026-11", fixed: { "24": "24.23.0" } }]));
+  mock.method(globalThis, "fetch", async () => json([{ ...good, fixed: { "24": "1.0.0" } }, { ...good, id: "node-2027-01", fixed: { "24": "24.23.0" } }]));
   const list = await loadRuntimeAdvisories();
   assert.equal(list.length, RUNTIME_ADVISORIES.length + 1);
-  assert.equal(list.find((a) => a.id === good.id)!.fixed["24"], "24.22.1");
+  assert.equal(list.find((a) => a.id === good.id)!.fixed["24"], good.fixed["24"]);
 });

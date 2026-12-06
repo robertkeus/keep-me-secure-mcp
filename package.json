@@ -1,6 +1,6 @@
 {
   "name": "keep-me-secure-mcp",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "MCP server that tells your coding agent whether your installed packages need patching",
   "license": "MIT",
   "type": "module",
@@ -24,6 +24,6 @@
     "@types/node": "^26.6.6",
     "esbuild": "0.28.2",
     "typescript": "^7.0.2",
-    "wrangler": "4.157.0"
+    "wrangler": "4.171.0"
   }
 }

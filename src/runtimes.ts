@@ -69,6 +69,34 @@ const NOTE =
 /** Use the project's own advisory for fixed versions. The newest advisory for a line sets the bar. */
 export const RUNTIME_ADVISORIES: RuntimeAdvisory[] = [
   {
+    id: "node-2026-11",
+    runtime: "node",
+    date: "2026-11-11",
+    severity: "HIGH",
+    cves: [
+      "CVE-2026-106071", "CVE-2026-123828", "CVE-2026-123829", "CVE-2026-123862", "CVE-2026-123863", "CVE-2026-123864",
+      "CVE-2026-123865", "CVE-2026-123866", "CVE-2026-123867", "CVE-2026-123868", "CVE-2026-123871", "CVE-2026-123872",
+      "CVE-2026-123874", "CVE-2026-123875", "CVE-2026-123877", "CVE-2026-126051",
+    ],
+    fixed: { "22": "22.23.5", "24": "24.22.3", "26": "26.13.1" },
+    summary: "16 fixes, seven rated high. The most serious lets a client without a login read memory from other TLS connections, including private keys.",
+    source: "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+  },
+  {
+    id: "php-2026-11",
+    runtime: "php",
+    date: "2026-11-19",
+    severity: "CRITICAL",
+    cves: [
+      "CVE-2026-129289", "CVE-2026-115560", "CVE-2026-129506", "CVE-2026-129501", "CVE-2026-15353", "CVE-2026-128090",
+      "CVE-2026-129538", "CVE-2026-129292", "CVE-2026-129496", "CVE-2026-126714", "CVE-2026-129474", "CVE-2026-129438",
+      "CVE-2026-128064", "CVE-2026-127960", "CVE-2026-129182", "CVE-2026-129481", "CVE-2026-129291",
+    ],
+    fixed: { "8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13" },
+    summary: "17 fixes, eight rated critical, including PHP-FPM request smuggling and flaws in session handling that can lead to remote code execution. PHP says the critical ones need a non-default configuration or an uncommon setup.",
+    source: "https://www.php.net/archive/2026.php#2026-11-19-3",
+  },
+  {
     id: "node-2026-10",
     runtime: "node",
     date: "2026-10-21",

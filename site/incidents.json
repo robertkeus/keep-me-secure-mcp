@@ -1,5 +1,32 @@
 [
   {
+    "id": "near-ai-2026-11",
+    "platform": "NEAR AI",
+    "names": [
+      "near ai",
+      "near.ai",
+      "nearai"
+    ],
+    "date": "2026-11-09",
+    "summary": "A flaw in SGLang led to an internal system. Account details for about 100 users and data from some hosted agents were taken, and two API keys exposed in logs were revoked.",
+    "action": "NEAR AI contacted the users affected. Be careful with unexpected messages about your account or balance.",
+    "audience": "notified",
+    "source": "https://near.ai/blog/security-incident-report-sglang-vulnerability"
+  },
+  {
+    "id": "kernel-2026-11",
+    "platform": "Kernel",
+    "names": [
+      "kernel.sh",
+      "onkernel"
+    ],
+    "date": "2026-11-04",
+    "summary": "An attacker downloaded logs holding a small number of Kernel API keys and third-party secrets from app deployments, affecting 0.28% of customers.",
+    "action": "Kernel notified the organizations affected and rotated the credentials involved. Contact Kernel support if you're unsure.",
+    "audience": "notified",
+    "source": "https://www.kernel.sh/blog/public-notice-of-security-incident-nov-4-2026"
+  },
+  {
     "id": "trigger-dev-2026-11",
     "platform": "Trigger.dev",
     "names": [
@@ -8,10 +35,10 @@
       "triggerdev"
     ],
     "date": "2026-11-01",
-    "summary": "An attacker gained access to environment variables for a subset of organizations.",
-    "action": "Trigger.dev emailed the account owners affected, with steps to take. Check that inbox.",
+    "summary": "An attacker accessed environment variables for 0.66% of customers, including root API keys for some environments.",
+    "action": "Trigger.dev notified the customers affected. If you were notified, regenerate your Trigger.dev API keys and rotate the credentials in those environments.",
     "audience": "notified",
-    "source": "https://status.trigger.dev/incident/1110434"
+    "source": "https://trigger.dev/blog/security-incident-report-nov-2026"
   },
   {
     "id": "northflank-2026-10",
@@ -56,10 +83,10 @@
       "railway"
     ],
     "date": "2026-10-20",
-    "summary": "An attacker reached encrypted customer environment variables and decrypted some. Railway's estimate is at most 1.85% of workspaces, and its investigation was still open at its last report.",
-    "action": "Railway advises everyone who signed up before 21 October 2026 to rotate secrets stored on the platform, and to check GitHub and registry audit logs.",
+    "summary": "An attacker decrypted environment variables for at most 1.85% of workspaces and reached linked-account tokens for 1,852 users. Railway estimates about 740,000 US dollars in unauthorized AI spend.",
+    "action": "Railway first advised everyone who signed up before 21 October 2026 to rotate secrets stored on the platform. It has since emailed high-risk customers, and asks you to report unexpected AI charges.",
     "audience": "everyone",
-    "source": "https://blog.railway.com/p/preliminary-report-october-security-incident"
+    "source": "https://blog.railway.com/p/incident-report-october-security-incident"
   },
   {
     "id": "opencode-2026-10",
@@ -121,10 +148,10 @@
       "fireworks.ai"
     ],
     "date": "2026-10-06",
-    "summary": "A third party accessed environment variables used in evaluation jobs, in a limited number of customer accounts.",
+    "summary": "In two incidents, attackers accessed secrets, models or datasets for a small number of customers, and billing and account details for all accounts created before 30 October 2026.",
     "action": "Fireworks emailed the customers affected. If you got a notice, replace your API keys and rotate the listed credentials with their providers.",
     "audience": "notified",
-    "source": "https://fireworks.ai/security/bulletins/october-2026-security-incident"
+    "source": "https://fireworks.ai/security/bulletins/october-2026-security-incident-update"
   },
   {
     "id": "vercel-2026-04",
@@ -137,5 +164,17 @@
     "action": "Rotate non-sensitive variables that hold API keys, tokens or database credentials, and mark secrets as sensitive.",
     "audience": "everyone",
     "source": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident"
+  },
+  {
+    "id": "daytona-2026-04",
+    "platform": "Daytona",
+    "names": [
+      "daytona"
+    ],
+    "date": "2026-04-13",
+    "summary": "An API credential held in sandbox memory could be read from inside the sandbox, for customers who signed in to a sandbox with the CLI or SDK before 9 April 2026.",
+    "action": "If that applies to you, rotate the affected Daytona API keys, including service account and CI keys, and review audit logs.",
+    "audience": "everyone",
+    "source": "https://www.daytona.io/dotfiles/updates/security-advisory-api-credential-exposure-in-sandboxes"
   }
 ]

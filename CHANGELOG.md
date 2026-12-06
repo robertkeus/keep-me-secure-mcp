@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.1 (2026-12-06)
+
+- Adds the Node.js security release of 11 November (22.23.5, 24.22.3 and 26.13.1)
+- Adds the PHP security release of 19 November (8.2.36, 8.3.37, 8.4.28 and 8.5.13)
+- Notes that CISA lists the OpenSSH password bypass on Alpine as exploited
+- Updates the Railway, Trigger.dev and Fireworks AI incidents from their final reports, and adds Kernel, NEAR AI and Daytona
+- When a Node.js or PHP version has several advisories, the session-start message shows one line with the newest fix
+- Updates cross-spawn, a dependency of the MCP SDK, and wrangler, the deploy tool, to fix known flaws
+
 ## 1.7.0 (2026-11-06)
 
 - Reads Dockerfiles: base image, end-of-life OS versions, floating tags, running as root, and OS packages installed with apk or apt
