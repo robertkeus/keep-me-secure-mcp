@@ -32,22 +32,25 @@ const statuses = async (runtime: string, version: string) =>
 test("an exact version below the fix is affected", async () => {
   assert.deepEqual(await statuses("php", "8.4.26"), [["affected", "8.4.28"], ["affected", "8.4.27"]]);
   assert.deepEqual(await statuses("php", "8.4.27"), [["affected", "8.4.28"]]);
-  assert.deepEqual(await statuses("node", "24.22.0"), [["affected", "24.22.3"], ["affected", "24.22.1"]]);
-  assert.deepEqual(await statuses("nodejs", "v22.1.0"), [["affected", "22.23.5"], ["affected", "22.23.4"]]);
+  assert.deepEqual(await statuses("node", "24.22.0"), [["affected", "24.24.0"], ["affected", "24.22.3"], ["affected", "24.22.1"]]);
+  assert.deepEqual(await statuses("nodejs", "v22.1.0"), [["affected", "22.24.0"], ["affected", "22.23.5"], ["affected", "22.23.4"]]);
 });
 
 test("the fixed version and newer are clean", async () => {
   assert.deepEqual(await statuses("php", "8.4.28"), []);
-  assert.deepEqual(await statuses("node", "24.22.3"), []);
+  assert.deepEqual(await statuses("node", "24.22.3"), [["affected", "24.24.0"]]);
+  assert.deepEqual(await statuses("node", "22.24.0"), []);
+  assert.deepEqual(await statuses("node", "24.24.0"), []);
+  assert.deepEqual(await statuses("node", "26.15.0"), []);
   assert.deepEqual(await statuses("php", "8.4.100"), []);
-  assert.deepEqual(await statuses("node", "26.13.0"), [["affected", "26.13.1"]]);
-  assert.deepEqual(await statuses("node", "26.13.1"), []);
+  assert.deepEqual(await statuses("node", "26.13.0"), [["affected", "26.15.0"], ["affected", "26.13.1"]]);
+  assert.deepEqual(await statuses("node", "26.13.1"), [["affected", "26.15.0"]]);
 });
 
 test("a line with no fix says so", async () => {
   assert.deepEqual(await statuses("php", "8.1.34"), [["affected", null], ["affected", null]]);
-  assert.deepEqual(await statuses("node", "20.20.2"), [["affected", null], ["affected", null]]);
-  assert.deepEqual(await statuses("node", "25.9.0"), [["affected", null], ["affected", null]]);
+  assert.deepEqual(await statuses("node", "20.20.2"), [["affected", null], ["affected", null], ["affected", null]]);
+  assert.deepEqual(await statuses("node", "25.9.0"), [["affected", null], ["affected", null], ["affected", null]]);
   assert.match((await checkRuntime("php", "7.4.33")).findings[0]!.advice, /no official release with this fix/);
 });
 
@@ -57,12 +60,12 @@ test("a newer line than the advisory knows about is clean", async () => {
 });
 
 test("a floating version can't be confirmed either way", async () => {
-  assert.deepEqual(await statuses("node", "24"), [["unverified", "24.22.3"], ["unverified", "24.22.1"]]);
+  assert.deepEqual(await statuses("node", "24"), [["unverified", "24.24.0"], ["unverified", "24.22.3"], ["unverified", "24.22.1"]]);
   assert.deepEqual(await statuses("php", "8.4"), [["unverified", "8.4.28"], ["unverified", "8.4.27"]]);
 });
 
 test("a floating version on an unsupported line is still affected", async () => {
-  assert.deepEqual(await statuses("node", "20"), [["affected", null], ["affected", null]]);
+  assert.deepEqual(await statuses("node", "20"), [["affected", null], ["affected", null], ["affected", null]]);
   assert.deepEqual(await statuses("php", "8.1"), [["affected", null], ["affected", null]]);
 });
 

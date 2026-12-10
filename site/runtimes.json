@@ -1,5 +1,37 @@
 [
   {
+    "id": "node-2026-12",
+    "runtime": "node",
+    "date": "2026-12-09",
+    "severity": "HIGH",
+    "cves": [
+      "CVE-2026-143941",
+      "CVE-2026-143942",
+      "CVE-2026-143943",
+      "CVE-2026-143948",
+      "CVE-2026-143884",
+      "CVE-2026-143936",
+      "CVE-2026-144275",
+      "CVE-2026-143937",
+      "CVE-2026-143938",
+      "CVE-2026-143940",
+      "CVE-2026-143946",
+      "CVE-2026-144276",
+      "CVE-2026-144277",
+      "CVE-2026-143947",
+      "CVE-2026-143949",
+      "CVE-2026-144283",
+      "CVE-2026-123873"
+    ],
+    "fixed": {
+      "22": "22.24.0",
+      "24": "24.24.0",
+      "26": "26.15.0"
+    },
+    "summary": "17 fixes, four rated high. The high ones affect HTTP/2, TLS certificate checks and reading PEM keys.",
+    "source": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases"
+  },
+  {
     "id": "node-2026-11",
     "runtime": "node",
     "date": "2026-11-11",
