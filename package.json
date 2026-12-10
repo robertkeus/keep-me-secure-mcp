@@ -1,6 +1,6 @@
 {
   "name": "keep-me-secure-mcp",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "MCP server that tells your coding agent whether your installed packages need patching",
   "license": "MIT",
   "type": "module",
